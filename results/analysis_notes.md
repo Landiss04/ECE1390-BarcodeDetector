@@ -38,3 +38,29 @@ Reproduce with `python utils/analyze_misses.py` and `python utils/angle_figure.p
 
 ## Other dataset facts
 - 2 of the 359 masks have more than one region (`05102009195`, `IMAG0393`). We predict one blob.
+
+# Final test run (added after the settings were frozen; nothing was changed afterwards)
+
+Tables: `results/summary.md`. Montages: `results/misses_*_test.png`.
+
+## Headline (Gx-Gy + shape): 244/259 = 94.2%, mean IoU 0.838
+- Tilt is the main failure: 0 of 7 hits above 45 deg. The tensor gets 7 of 7.
+- The rotate-and-retry decision rested on 1 high-tilt tune image. In hindsight the problem is real.
+  The random split put 1 of the 8 high-tilt images in tune and 7 in test.
+- 15 misses: 12 wrong object, 1 partial cover, 2 shifted overlap.
+- Wrong objects seen by eye: box edges, window frames and other long sharp edges.
+- `05102009082`: ground truth mask is visibly shifted off the barcode. Kept in the numbers.
+
+## Padding variant (secondary)
+- Gx-Gy 94.2% -> 96.1% (5 fixed, 0 lost). Tensor 89.6% -> 94.6% (13 fixed, 0 lost).
+- The padding cost on test is larger than tune suggested for Gx-Gy (no change on tune).
+
+## Tuning
+- Gx-Gy: 2 test images fixed, 2 lost. Tuning made no real difference.
+- Detection gap tune - test is 4.8 points before and after, so no sign that tuning overfit.
+
+## Data limitation: tune and test share products
+- `python utils/check_duplicates.py`: 314 of 359 barcodes decoded, only 49 distinct numbers.
+- 194 of 227 decoded test images show a number that also appears in tune.
+- The test images are new photos, but mostly not new products. Results likely look better
+  than they would on unseen products (not measured).
