@@ -43,7 +43,14 @@ Run everything from the repository root.
 | `python utils/tune.py` | redo the parameter search (tune split only) |
 | `python utils/make_split.py out.json` | regenerate the split to compare |
 | `python utils/check_duplicates.py` | same products across tune and test |
+| `python utils/followup.py [--final, --figure]` | follow-up: rotate and retry, coherence score |
 
 ## Results
 See `results/summary.md`. Tuning details are in `results/tuning_notes.md` and
 `results/tuning_log.csv`; failure analysis notes are in `results/analysis_notes.md`.
+
+## Follow-up (added after the official test run)
+Rotate and retry (`utils/followup.py`) runs Gx-Gy at 0 degrees plus the 5 strongest
+bar directions and keeps the blob with the most stripes. Its settings were chosen on
+the tune images and rotated copies of them. See `results/followup_summary.md`.
+The official result remains the one in `results/summary.md`.

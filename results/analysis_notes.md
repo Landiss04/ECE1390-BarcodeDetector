@@ -64,3 +64,19 @@ Tables: `results/summary.md`. Montages: `results/misses_*_test.png`.
 - 194 of 227 decoded test images show a number that also appears in tune.
 - The test images are new photos, but mostly not new products. Results likely look better
   than they would on unseen products (not measured).
+
+# Follow-up (added after the official test results had been seen)
+
+Tables: `results/followup_summary.md`. Development trials: `results/followup_dev_log.csv`.
+
+- Rotate and retry: 255/259 = 98.5%, mean IoU 0.875. Fixes 11 official misses, loses 0.
+- Tilt above 45 deg: 0/7 -> 7/7. On artificial rotated copies: 33.5% -> 98.6%.
+- Picking between angles by stripe count beat picking by score strength on the dev set
+  (400/400 against 396/400).
+- The 4 remaining misses: 1 shifted label (`05102009082`), 3 upright `IMAG` photos where a
+  long bright edge wins at every angle.
+- Coherence used as a ratio (counted on the top 5% of energy): 232/259, the same hit count
+  as the official tensor; mean IoU 0.777 -> 0.798. So the product of coherence and energy
+  is not the main reason the tensor trails Gx-Gy.
+- Bias to state: these ideas were motivated by failures we had already seen on test.
+

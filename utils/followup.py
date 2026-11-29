@@ -9,6 +9,7 @@ the official pipeline in detector.py is not changed.
 usage (from the project root):
     python utils/followup.py           (development set only)
     python utils/followup.py --final   (one test run of the chosen variants)
+    python utils/followup.py --figure  (chart from the saved test results)
 
 development set: the tune images plus copies rotated by 30, 60 and 90 degrees
 """
@@ -386,8 +387,41 @@ def final():
     print(text)
 
 
+def figure():
+    """bar chart by tilt from the saved test results, nothing is rerun"""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    with open(OUT_DIR / "followup_test.csv") as f:
+        real = [r for r in csv.DictReader(f) if r["added_rotation"] == "0"]
+    tilt = np.array([float(r["gt_tilt"]) for r in real])
+    groups = [(f"{lo}-{hi} deg", (tilt >= lo) & (tilt < hi)) for lo, hi in ((0, 15), (15, 45), (45, 91))]
+    groups.append(("all", np.ones(len(real), bool)))
+
+    shown = {"gxgy (official)": "#0072B2", "tensor (official)": "#E69F00",
+             "rotate and retry": "#009E73"}
+    fig, ax = plt.subplots(figsize=(9, 4.5), layout="constrained")
+    x = np.arange(len(groups))
+    for j, (m, color) in enumerate(shown.items()):
+        hit = np.array([float(r[m]) >= IOU_THRESH for r in real])
+        rates = [hit[keep].mean() for _, keep in groups]
+        bars = ax.bar(x + (j - 1) * 0.27, rates, 0.27, label=m, color=color)
+        ax.bar_label(bars, labels=[f"{100 * v:.0f}%" for v in rates], fontsize=8)
+    ax.set_xticks(x)
+    ax.set_xticklabels([f"{lab}\n(n={keep.sum()})" for lab, keep in groups])
+    ax.set_ylim(0, 1.3)
+    ax.set_ylabel(f"detection rate (IoU >= {IOU_THRESH})")
+    ax.set_title("Test split by tilt (rotate and retry added after the official run)")
+    ax.legend(loc="upper center", ncol=3, fontsize=9)
+    fig.savefig(OUT_DIR / "followup_figure.png", dpi=200)
+    print("saved", OUT_DIR / "followup_figure.png")
+
+
 def main():
-    if "--final" in sys.argv:
+    if "--figure" in sys.argv:
+        figure()
+    elif "--final" in sys.argv:
         final()
     else:
         develop()
