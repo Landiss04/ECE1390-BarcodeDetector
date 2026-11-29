@@ -80,3 +80,12 @@ Tables: `results/followup_summary.md`. Development trials: `results/followup_dev
   is not the main reason the tensor trails Gx-Gy.
 - Bias to state: these ideas were motivated by failures we had already seen on test.
 
+
+# Team answers (for the report)
+
+- Test numbers were printed during development before the --final flag existed, but the team
+  confirmed none were used to make design choices.
+- The proposal said 155 images; that was a mistake. The project always used the same
+  365-image dataset (1d_barcode_extended_plain).
+- README steps verified on a fresh clone with Python 3.11.9 and requirements.txt:
+  results match the committed ones.
