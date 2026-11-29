@@ -18,14 +18,12 @@ in `barcodes/`. 365 images; 6 are excluded because a second barcode is visible b
 unlabeled. The other 359 are split into 100 tune and 259 test (`split.json`, seed 1390).
 
 ## Setup
-Python 3.10 or newer, from the repository root:
+Python 3.11 or newer, from the repository root:
 
     python -m venv .venv
     .venv\Scripts\activate        (Windows)
     source .venv/bin/activate     (macOS / Linux)
-    pip install numpy opencv-python==4.10.0.84 "matplotlib>=3.9"
-
-`requirements.txt` pins `numpy==2.3.5`, which needs Python 3.11 or newer.
+    pip install -r requirements.txt
 
 ## Run
 Run everything from the repository root.
