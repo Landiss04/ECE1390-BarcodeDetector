@@ -396,7 +396,7 @@ def figure():
     with open(OUT_DIR / "followup_test.csv") as f:
         real = [r for r in csv.DictReader(f) if r["added_rotation"] == "0"]
     tilt = np.array([float(r["gt_tilt"]) for r in real])
-    groups = [(f"{lo}-{hi} deg", (tilt >= lo) & (tilt < hi)) for lo, hi in ((0, 15), (15, 45), (45, 91))]
+    groups = [(f"{lo}-{min(hi, 90)} deg", (tilt >= lo) & (tilt < hi)) for lo, hi in ((0, 15), (15, 45), (45, 91))]
     groups.append(("all", np.ones(len(real), bool)))
 
     shown = {"gxgy (official)": "#0072B2", "tensor (official)": "#E69F00",
