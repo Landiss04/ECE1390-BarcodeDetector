@@ -234,6 +234,32 @@ class BarcodeDetector:
         # Stretch so the min becomes 0 and the max becomes 1; all zeros if the map is flat
         return (m - lo) / (hi - lo) if hi > lo else np.zeros_like(m)
 
+    def drop_padding(self, img):
+        """secondary variant: zero both score maps next to solid black padding
+
+        some photos have black bars on their edges, and the sharp boundary there
+        can outscore the barcode. photos without padding are left unchanged
+        """
+        # bounding box of everything that is not pure black
+        H, W = img.gray.shape
+        x, y, w, h = cv2.boundingRect(cv2.findNonZero((img.gray > 0).astype(np.uint8)))
+
+        # only sides with more than a few black pixels count as padded
+        left, top, right, bottom = x > 4, y > 4, W - (x + w) > 4, H - (y + h) > 4
+        if not (left or top or right or bottom):
+            return
+
+        # step half a window in from each padded side
+        m = self.window // 2 + 3
+        x0, y0 = (x + m if left else 0), (y + m if top else 0)
+        x1, y1 = (x + w - m if right else W), (y + h - m if bottom else H)
+        keep = np.zeros((H, W), np.float32)
+        keep[y0:y1, x0:x1] = 1
+
+        # zero outside the kept area and rescale to 0..1
+        img.score = self._normalize(img.score * keep)
+        img.score_gxgy = self._normalize(img.score_gxgy * keep)
+
     def segment(self, img, which="tensor"):
         """turn a score map into a binary image with otsu
 
@@ -344,18 +370,22 @@ class BarcodeDetector:
         img.pred_mask = img.labels == label
         return img.pred_mask
 
-    def detect(self, img, which="tensor", use_close=True, use_open=True, select="largest"):
+    def detect(self, img, which="tensor", use_close=True, use_open=True, select="largest",
+               ignore_padding=False):
         """pipeline: score -> otsu -> close -> open -> blob selection -> iou
 
         select: "largest" keeps the biggest blob, "shape" uses the rectangularity
         and aspect ratio rules in pick_shape
+        ignore_padding: also run drop_padding on the score maps
         """
         # clear anything left over from a previous run
         img.reset()
 
         # score every pixel, threshold it, keep the biggest blob
         self.compute_score(img)
-        self.segment(img, which) 
+        if ignore_padding:
+            self.drop_padding(img)
+        self.segment(img, which)
         self.morph(img, use_close, use_open)
         if select == "shape":
             self.pick_shape(img, img.opened)

@@ -51,6 +51,12 @@ METHODS = {
     # full pipeline, closing + opening + shape based blob selection
     "gxgy_shape": lambda i: GXGY.detect(i, which="gxgy", select="shape"),
     "tensor_shape": lambda i: TENSOR.detect(i, which="tensor", select="shape"),
+
+    # secondary result, not the headline: same as *_shape but ignoring black padding
+    "gxgy_shape_nopad": lambda i: GXGY.detect(i, which="gxgy", select="shape",
+                                              ignore_padding=True),
+    "tensor_shape_nopad": lambda i: TENSOR.detect(i, which="tensor", select="shape",
+                                                  ignore_padding=True),
 }
 
 def load_split():
@@ -62,11 +68,11 @@ def load_split():
 def summarize(rows, names):
     """print detection rate and mean iou for each method over the given image names"""
     keep = [r for r in rows if r["name"] in names]
-    print(f"{'method':<16}{'detection rate':>16}{'mean iou':>12}")
+    print(f"{'method':<20}{'detection rate':>16}{'mean iou':>12}")
     for m in METHODS:
         ious = np.array([r[m] for r in keep])
         rate = 100 * np.mean(ious >= IOU_THRESH)
-        print(f"{m:<16}{rate:>15.1f}%{ious.mean():>12.3f}")
+        print(f"{m:<20}{rate:>15.1f}%{ious.mean():>12.3f}")
 
 
 def main():

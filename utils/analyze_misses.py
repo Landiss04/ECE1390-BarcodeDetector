@@ -1,8 +1,10 @@
-"""look at why the shape-selected methods miss, on the tune split only
+"""look at why the shape-selected methods miss
 
-usage (from the project root):  python utils/analyze_misses.py
+usage (from the project root):
+    python utils/analyze_misses.py          (tune split, used during development)
+    python utils/analyze_misses.py --test   (test split, only to describe the final run)
 
-writes results/miss_analysis.csv and results/misses_<score>_tune.png
+writes results/miss_analysis_<split>.csv and results/misses_<score>_<split>.png
 """
 import sys
 import csv
@@ -81,7 +83,7 @@ def describe(img, which):
             "best_blob_iou": round(best_blob_iou(img), 3)}
 
 
-def montage(misses, which):
+def montage(misses, which, split):
     """green = ground truth, red = prediction, one panel per miss"""
     cols = min(4, max(2, len(misses)))
     rows = int(np.ceil(len(misses) / cols))
@@ -92,8 +94,8 @@ def montage(misses, which):
     for ax, (info, shown) in zip(axes.ravel(), misses):
         ax.imshow(shown)
         ax.set_title(f"{info['name']}  IoU {info['iou']:.2f}\n{info['category']}", fontsize=9)
-    fig.suptitle(f"{which} + shape selection, tune misses (green = truth, red = ours)")
-    fig.savefig(OUT_DIR / f"misses_{which}_tune.png", dpi=150)
+    fig.suptitle(f"{which} + shape selection, {split} misses (green = truth, red = ours)")
+    fig.savefig(OUT_DIR / f"misses_{which}_{split}.png", dpi=150)
     plt.close(fig)
 
 
@@ -123,44 +125,15 @@ def upright_only_hit(img):
     return img.compute_iou()
 
 
-def padding_ignored_iou(img, which):
-    """experiment only, not part of the pipeline: zero the scores near black padding
-
-    many photos have solid black bars on their edges, and the sharp boundary
-    scores like a strip of aligned gradients
-    """
-    d = DETECTORS[which]
-    img.reset()
-    d.compute_score(img)
-
-    # bounding box of everything that is not pure black
-    H, W = img.gray.shape
-    x, y, w, h = cv2.boundingRect(cv2.findNonZero((img.gray > 0).astype(np.uint8)))
-
-    # step half a window in from any side that has padding
-    m = d.window // 2 + 3
-    x0, y0 = (x + m if x > 4 else 0), (y + m if y > 4 else 0)
-    x1 = x + w - m if W - (x + w) > 4 else W
-    y1 = y + h - m if H - (y + h) > 4 else H
-    keep = np.zeros((H, W), np.float32)
-    keep[y0:y1, x0:x1] = 1
-
-    # rescale and finish the pipeline as usual
-    img.score = d._normalize(img.score * keep)
-    img.score_gxgy = d._normalize(img.score_gxgy * keep)
-    d.segment(img, which)
-    d.morph(img)
-    d.pick_shape(img, img.opened)
-    return img.compute_iou()
-
-
 def main():
-    tune, _ = load_split()
+    tune, test = load_split()
+    split = "test" if "--test" in sys.argv else "tune"
+    names = test if split == "test" else tune
     found = {w: [] for w in DETECTORS}
     normal, filtered, tilts = {}, {}, {}
     masked = {w: [] for w in DETECTORS}
 
-    for name in sorted(tune):
+    for name in sorted(names):
         img = BarcodeImage.from_name(name, DATASET)
         tilts[name] = img.gt_tilt
         for which, detector in DETECTORS.items():
@@ -170,13 +143,14 @@ def main():
             if img.iou < IOU_THRESH:
                 found[which].append((describe(img, which), outline(img)))
         filtered[name] = upright_only_hit(img)
-        for which in DETECTORS:
-            masked[which].append(padding_ignored_iou(img, which))
+        for which, detector in DETECTORS.items():
+            detector.detect(img, which=which, select="shape", ignore_padding=True)
+            masked[which].append(img.iou)
 
     # one row per miss
     OUT_DIR.mkdir(exist_ok=True)
     rows = [info for w in found for info, _ in found[w]]
-    with open(OUT_DIR / "miss_analysis.csv", "w", newline="") as f:
+    with open(OUT_DIR / f"miss_analysis_{split}.csv", "w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
@@ -184,7 +158,7 @@ def main():
     # counts per category and the montage
     for which, misses in found.items():
         infos = [i for i, _ in misses]
-        print(f"\n{which}: {len(infos)} misses of {len(tune)}")
+        print(f"\n{which}: {len(infos)} misses of {len(names)}")
         for c in sorted({i["category"] for i in infos}):
             print(f"  {c:<16}{sum(i['category'] == c for i in infos)}")
         print(f"  a blob with iou >= 0.5 existed but was not picked: "
@@ -192,10 +166,10 @@ def main():
         for i in infos:
             print("  ", {k: v for k, v in i.items() if k != "method"})
         if misses:
-            montage(misses, which)
+            montage(misses, which, split)
 
     # direction experiment on the whole tune split
-    print("\ntensor vs tensor with horizontal-edge areas removed (tune)")
+    print("\ntensor vs tensor with horizontal-edge areas removed")
     for label, ious in (("tensor", normal), ("filtered", filtered)):
         v = np.array(list(ious.values()))
         print(f"  {label:<9} hits {np.sum(v >= IOU_THRESH)}/{len(v)}  mean iou {v.mean():.3f}")
@@ -206,7 +180,7 @@ def main():
 
     # padding experiment on the whole tune split
     print()
-    print("scores zeroed near black padding (tune, experiment only)")
+    print("scores zeroed near black padding (secondary variant)")
     for which, ious in masked.items():
         v = np.array(ious)
         print(f"  {which:<9} hits {np.sum(v >= IOU_THRESH)}/{len(v)}  mean iou {v.mean():.3f}")

@@ -4,7 +4,7 @@ usage (from project root):
     python utils/evaluate.py
     python utils/angle_figure.py
 
-when in development use SPLIT = "tune", switch to "test" for the final version
+SPLIT is "test" for the final figure, "tune" during development
 """
 
 import sys
@@ -20,8 +20,8 @@ sys.path.insert(0, str(UTILS_DIR))
 
 from evaluate import IOU_THRESH, OUT_DIR
 
-SPLIT = "tune"
-BIN_EDGES = [0, 15, 30, 45, 60, 75, 90]
+SPLIT = "test"
+BIN_EDGES = [0, 15, 45, 90]
 #comparison methods (with legends)
 COMPARE = {
     "gxgy_shape": "Gx-Gy score",
@@ -58,7 +58,8 @@ def main():
     x = np.arange(n_bins)
     width = 0.8 / len(COMPARE)
     for j, (m, name) in enumerate(COMPARE.items()):
-        ax.bar(x + (j - (len(COMPARE) - 1) / 2) * width, rates[m], width, label=name)
+        ax.bar(x + (j - (len(COMPARE) - 1) / 2) * width, rates[m], width, label=name,
+               color=("#0072B2", "#E69F00")[j])
     ax.set_xticks(x)
     ax.set_xticklabels([f"{lab}°\n(n={c})" for lab, c in zip(labels, counts)])
     ax.set_xlabel("barcode tilt from vertical bars")
