@@ -1,6 +1,8 @@
 """run every method on every image and report detection rate and mean iou
 
-usage (from the project root):  python utils/evaluate.py
+usage (from the project root):
+    python utils/evaluate.py           (prints the tune table only)
+    python utils/evaluate.py --final   (also prints the test table, frozen settings only)
 """
 import sys
 import csv
@@ -87,11 +89,12 @@ def main():
         writer.writeheader()
         writer.writerows(rows)
 
-    # tune on these, report on test only once settings are frozen
+    # the test table stays hidden unless --final, so nothing gets chosen from it
     print(f"\ntune split (n={len(tune)})")
     summarize(rows, tune)
-    print(f"\ntest split (n={len(test)})")
-    summarize(rows, test)
+    if "--final" in sys.argv:
+        print(f"\ntest split (n={len(test)})")
+        summarize(rows, test)
 
 
 if __name__ == "__main__":
