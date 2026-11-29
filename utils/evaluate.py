@@ -21,8 +21,9 @@ OUT_DIR = PROJECT_ROOT / "results"
 # a prediction counts as a hit when iou is at least this
 IOU_THRESH = 0.5
 
-# images where another 1d barcode is visible but not labeled
-# (candidates from looking through the dataset, confirm as a team)
+# excluded: images where another 1d barcode is visible but unlabeled.
+# found by visual inspection, list fixed before running any method,
+# confirmed by the team
 EXCLUDE = {"IMAG0494", "IMAG0495", "IMAG0496", "IMAG0499", "PICT0027a", "PICT0028"}
 
 # every method takes (detector, image) and leaves the iou on the image
@@ -38,8 +39,8 @@ METHODS = {
     "tensor_morph": lambda d, i: d.detect(i, which="tensor"),
 
     #opening only, no closing
-    "gxgy_no_close":   lambda d, i: d.detect(i, which="gxgy",   use_close=False),
-    "tensor_no_close": lambda d, i: d.detect(i, which="tensor", use_close=False),
+    "gxgy_open_only":   lambda d, i: d.detect(i, which="gxgy",   use_close=False),
+    "tensor_open_only": lambda d, i: d.detect(i, which="tensor", use_close=False),
 
     #full pipeline, closing + opening + shape based blob detection
     "gxgy_shape": lambda d, i: d.detect(i, which="gxgy", select="shape"),

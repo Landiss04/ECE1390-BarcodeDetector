@@ -28,8 +28,8 @@ LABELS = {
     "tensor": "structure tensor\nscore",
     "gxgy_morph":      "Gx-Gy\n+ close/open",
     "tensor_morph":    "tensor\n+ close/open",
-    "gxgy_no_close":   "Gx-Gy\nopen only",
-    "tensor_no_close": "tensor\nopen only",
+    "gxgy_open_only":   "Gx-Gy\nopen only",
+    "tensor_open_only": "tensor\nopen only",
     "gxgy_shape":      "Gx-Gy\n+ shape select",
     "tensor_shape":    "tensor\n+ shape select",
 }

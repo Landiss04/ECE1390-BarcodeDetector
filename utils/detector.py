@@ -177,7 +177,8 @@ class BarcodeDetector:
         self.min_rect = min_rect #blob area / minarearect must be at least this to be valid
         self.aspect_range = aspect_range #(low, high) allowed for long side / short side
 
-    def compute_score(self, img): #this is what Dallal was suggesting we do 
+    def compute_score(self, img):
+        """fill img with both score maps (gxgy and tensor), each scaled to 0..1"""
         k = self.blur_ksize
         w = (self.window, self.window)  # neighborhood as a (width, height) tuple
         eps = 1e-6                      # tiny number to avoid dividing by zero later
