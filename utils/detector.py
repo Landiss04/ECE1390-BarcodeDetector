@@ -156,6 +156,18 @@ class BarcodeImage:
 
 
 
+# frozen settings from utils/tune.py (tune split only, see results/tuning_notes.md)
+# each score was tuned separately, so each keeps its own values
+TUNED = {
+    "gxgy":   {"blur_ksize": 5, "sobel_ksize": 3, "window": 31,
+               "close_ksize": (21, 21), "open_ksize": (7, 7),
+               "min_area_frac": 0.01, "min_rect": 0.5, "aspect_range": (1.0, 6.0)},
+    "tensor": {"blur_ksize": 5, "sobel_ksize": 3, "window": 27,
+               "close_ksize": (31, 11), "open_ksize": (7, 7),
+               "min_area_frac": 0.01, "min_rect": 0.5, "aspect_range": (1.0, 6.0)},
+}
+
+
 class BarcodeDetector:
     """ Detects the barcodes from the images, applys different image processing methods.
 
@@ -164,7 +176,8 @@ class BarcodeDetector:
         window:      side length of the box window used to integrate gradient
                      statistics (should be roughly the size of a few bars)
     """
-    def __init__(self, blur_ksize=5, sobel_ksize=3, window=21, close_ksize=(21,21), open_ksize=(7,7),
+    # the defaults are the tuned values of the headline method, gxgy
+    def __init__(self, blur_ksize=5, sobel_ksize=3, window=31, close_ksize=(21,21), open_ksize=(7,7),
                  min_area_frac=0.01, min_rect=0.5, aspect_range=(1.0, 6.0)):
         self.blur_ksize = blur_ksize    # how much to smooth the image first (must be odd)
         self.sobel_ksize = sobel_ksize  # size of the edge-detecting filter

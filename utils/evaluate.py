@@ -14,7 +14,7 @@ import json
 UTILS_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(UTILS_DIR))
 
-from detector import BarcodeImage, BarcodeDetector
+from detector import BarcodeImage, BarcodeDetector, TUNED
 
 PROJECT_ROOT = UTILS_DIR.parent
 DATASET = PROJECT_ROOT / "barcodes" / "1d_barcode_extended_plain"
@@ -28,25 +28,29 @@ IOU_THRESH = 0.5
 # confirmed by the team
 EXCLUDE = {"IMAG0494", "IMAG0495", "IMAG0496", "IMAG0499", "PICT0027a", "PICT0028"}
 
-# every method takes (detector, image) and leaves the iou on the image
+# one detector per score, each with its own frozen settings
+GXGY = BarcodeDetector(**TUNED["gxgy"])
+TENSOR = BarcodeDetector(**TUNED["tensor"])
+
+# every method takes an image and leaves the iou on the image
 METHODS = {
-    "baseline_dark": lambda d, i: d.baseline(i, dark_is_object=True),
-    "baseline_light": lambda d, i: d.baseline(i, dark_is_object=False),
+    "baseline_dark": lambda i: GXGY.baseline(i, dark_is_object=True),
+    "baseline_light": lambda i: GXGY.baseline(i, dark_is_object=False),
 
-    "gxgy": lambda d, i: d.detect(i, which="gxgy", use_close=False, use_open=False),
-    "tensor": lambda d, i: d.detect(i, which="tensor", use_close=False, use_open=False),
+    "gxgy": lambda i: GXGY.detect(i, which="gxgy", use_close=False, use_open=False),
+    "tensor": lambda i: TENSOR.detect(i, which="tensor", use_close=False, use_open=False),
 
-    #full pipeline, closing + opening
-    "gxgy_morph": lambda d, i: d.detect(i, which="gxgy"),
-    "tensor_morph": lambda d, i: d.detect(i, which="tensor"),
+    # full pipeline, closing + opening
+    "gxgy_morph": lambda i: GXGY.detect(i, which="gxgy"),
+    "tensor_morph": lambda i: TENSOR.detect(i, which="tensor"),
 
-    #opening only, no closing
-    "gxgy_open_only":   lambda d, i: d.detect(i, which="gxgy",   use_close=False),
-    "tensor_open_only": lambda d, i: d.detect(i, which="tensor", use_close=False),
+    # opening only, no closing
+    "gxgy_open_only": lambda i: GXGY.detect(i, which="gxgy", use_close=False),
+    "tensor_open_only": lambda i: TENSOR.detect(i, which="tensor", use_close=False),
 
-    #full pipeline, closing + opening + shape based blob detection
-    "gxgy_shape": lambda d, i: d.detect(i, which="gxgy", select="shape"),
-    "tensor_shape": lambda d, i: d.detect(i, which="tensor", select="shape"),
+    # full pipeline, closing + opening + shape based blob selection
+    "gxgy_shape": lambda i: GXGY.detect(i, which="gxgy", select="shape"),
+    "tensor_shape": lambda i: TENSOR.detect(i, which="tensor", select="shape"),
 }
 
 def load_split():
@@ -68,7 +72,6 @@ def summarize(rows, names):
 def main():
     # list every image name in the dataset
     names = sorted(p.stem for p in (DATASET / "Original").glob("*.png"))
-    detector = BarcodeDetector()
 
     tune,test = load_split()
     # run every method on every image and keep the iou
@@ -78,7 +81,7 @@ def main():
         row = {"name": name, "gt_angle": img.gt_angle, "gt_tilt": img.gt_tilt,
                "split": "tune" if name in tune else "test" if name in test else "excluded"}
         for m, run in METHODS.items():
-            run(detector, img)
+            run(img)
             row[m] = img.iou
         rows.append(row)
 

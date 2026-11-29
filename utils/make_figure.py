@@ -17,7 +17,7 @@ from pathlib import Path
 UTILS_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(UTILS_DIR))
 
-from detector import BarcodeImage, BarcodeDetector
+from detector import BarcodeImage
 from evaluate import METHODS, EXCLUDE, IOU_THRESH, DATASET, OUT_DIR
 
 # nicer names for the bar chart
@@ -56,10 +56,10 @@ def pick_examples(rows, method):
             ("wrong object", rows[wrong_obj]["name"])]
 
 
-def overlay(name, method, detector):
+def overlay(name, method):
     """image with the ground truth outline in green and our prediction in red"""
     img = BarcodeImage.from_name(name, DATASET)
-    METHODS[method](detector, img)
+    METHODS[method](img)
     out = img.image.copy()
     for mask, color in ((img.gt_mask, (0, 255, 0)), (img.pred_mask, (0, 0, 255))):
         contours, _ = cv2.findContours(mask.astype(np.uint8), cv2.RETR_EXTERNAL,
@@ -100,9 +100,8 @@ def main():
     ax.legend(loc="upper left")
 
     # bottom: three example outputs from the structure tensor score
-    detector = BarcodeDetector()
     for col, (title, name) in enumerate(pick_examples(rows, "tensor")):
-        shown, iou = overlay(name, "tensor", detector)
+        shown, iou = overlay(name, "tensor")
         axi = fig.add_subplot(grid[1, col])
         axi.imshow(shown)
         axi.set_title(f"{title}\n{name}, IoU = {iou:.2f}", fontsize=9)
