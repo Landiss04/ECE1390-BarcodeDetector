@@ -25,3 +25,26 @@ for img_path in image_paths:
     print(f"iou (pred = gt): {image.compute_iou()}")
     image.reset()
     print()
+
+# synthetic check: draw a barcode with a known mask and make sure every method finds it
+import numpy as np
+from detector import BarcodeDetector
+
+# light gray page with vertical black bars
+canvas = np.full((480, 640), 200, np.uint8)
+for i, x in enumerate(range(220, 420, 10)):
+    canvas[180:300, x:x + 4 + 2 * (i % 2)] = 20
+truth = np.zeros(canvas.shape, bool)
+truth[180:300, 220:416] = True
+
+# reuse one loaded image and swap in the synthetic pixels
+fake = BarcodeImage.from_name(image_paths[0].stem, DATASET)
+fake.gray, fake.gt_mask = canvas, truth
+
+detector = BarcodeDetector()
+for which in ("gxgy", "tensor"):
+    for select in ("largest", "shape"):
+        detector.detect(fake, which=which, select=select)
+        print(f"synthetic {which:<6} {select:<7} iou = {fake.iou:.3f}")
+        assert fake.iou >= 0.5, f"{which}/{select} missed the synthetic barcode"
+print("synthetic check passed")

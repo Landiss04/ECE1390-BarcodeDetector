@@ -1,0 +1,35 @@
+stage,variant,orig_hits,orig_iou,rotated_hits,rotated_iou,all_hits,all_iou
+official,gxgy,99,0.8672,97,0.2738,196,0.4221
+official,tensor,93,0.7918,263,0.7552,356,0.7643
+coherence,product + shape,93,0.7918,263,0.7552,356,0.7643
+coherence,product + stripes,93,0.793,263,0.7554,356,0.7648
+coherence,sqrt + shape,91,0.7716,220,0.6794,311,0.7024
+coherence,sqrt + stripes,91,0.7716,221,0.6816,312,0.7041
+coherence,gate50 + shape,23,0.3024,19,0.2052,42,0.2295
+coherence,gate50 + stripes,24,0.3077,21,0.2109,45,0.2351
+coherence,gate70 + shape,49,0.4929,72,0.3502,121,0.3859
+coherence,gate70 + stripes,49,0.4871,72,0.3504,121,0.3846
+coherence,gate85 + shape,86,0.7351,180,0.5754,266,0.6153
+coherence,gate85 + stripes,86,0.7351,181,0.5778,267,0.6171
+coherence,gate95 + shape,97,0.8195,264,0.7637,361,0.7776
+coherence,gate95 + stripes,97,0.8195,264,0.7637,361,0.7776
+coherence_size,"gate95 + shape, window 15, close 11",90,0.7778,272,0.7714,362,0.773
+coherence_size,"gate95 + shape, window 15, close 21",89,0.7507,266,0.7348,355,0.7388
+coherence_size,"gate95 + shape, window 15, close 31",85,0.7131,238,0.6701,323,0.6809
+coherence_size,"gate95 + shape, window 21, close 11",94,0.7989,278,0.8002,372,0.7999
+coherence_size,"gate95 + shape, window 21, close 21",92,0.795,273,0.7773,365,0.7817
+coherence_size,"gate95 + shape, window 21, close 31",89,0.7551,248,0.7134,337,0.7238
+coherence_size,"gate95 + shape, window 27, close 11",95,0.81,279,0.8051,374,0.8063
+coherence_size,"gate95 + shape, window 27, close 21",92,0.7996,270,0.783,362,0.7872
+coherence_size,"gate95 + shape, window 27, close 31",88,0.772,250,0.7388,338,0.7471
+coherence_size,"gate95 + shape, window 31, close 11",94,0.8122,277,0.8102,371,0.8107
+coherence_size,"gate95 + shape, window 31, close 21",92,0.7977,265,0.7795,357,0.784
+coherence_size,"gate95 + shape, window 31, close 31",90,0.7773,249,0.7398,339,0.7492
+rotate,"top 1 angles, pick by evidence",99,0.8699,294,0.8608,393,0.8631
+rotate,"top 1 angles, pick by stripes",100,0.8777,296,0.866,396,0.8689
+rotate,"top 2 angles, pick by evidence",99,0.87,297,0.8689,396,0.8692
+rotate,"top 2 angles, pick by stripes",100,0.8779,300,0.8768,400,0.877
+rotate,"top 3 angles, pick by evidence",99,0.87,297,0.8689,396,0.8692
+rotate,"top 3 angles, pick by stripes",100,0.8782,300,0.8766,400,0.877
+rotate,"top 5 angles, pick by evidence",99,0.87,297,0.8689,396,0.8692
+rotate,"top 5 angles, pick by stripes",100,0.878,300,0.8768,400,0.8771
