@@ -1,5 +1,7 @@
 # 1D barcode localization (ECE 1390)
 
+Repository: https://github.com/Landiss04/ECE1390-BarcodeDetector
+
 Team: Felipe Correa, Christian Jantio, Landis Strohecker
 
 Input: a photo. Output: a binary mask of the barcode. A prediction is a hit when
@@ -13,9 +15,17 @@ its IoU with the ground truth mask is at least 0.5.
 5. Connected components, then pick the blob by area, rectangularity and aspect ratio
 
 ## Data
-ArTe-Lab `1d_barcode_extended_plain` (Zamberletti, Gallo, Albertini, ACPR 2013),
-in `barcodes/`. 365 images; 6 are excluded because a second barcode is visible but
-unlabeled. The other 359 are split into 100 tune and 259 test (`split.json`, seed 1390).
+ArTe-Lab `1d_barcode_extended_plain` (Zamberletti, Gallo, Albertini, ACPR 2013).
+Dataset page: https://artelab.dista.uninsubria.it/downloads/datasets/barcode/hough_barcode_1d/hough_barcode_1d.html
+
+Download "dataset no.2 plain" (`1d_barcode_extended_plain.zip`) and unzip it into
+`barcodes/` at the repository root, so the photos end up in
+`barcodes/1d_barcode_extended_plain/Original/` and the masks in
+`barcodes/1d_barcode_extended_plain/Detection/`. A clone of this repository
+already includes this folder, so the download is only needed for the code zip.
+
+365 images; 6 are excluded because a second barcode is visible but unlabeled.
+The other 359 are split into 100 tune and 259 test (`split.json`, seed 1390).
 
 ## Setup
 Python 3.11 or newer, from the repository root:
@@ -24,6 +34,18 @@ Python 3.11 or newer, from the repository root:
     .venv\Scripts\activate        (Windows)
     source .venv/bin/activate     (macOS / Linux)
     pip install -r requirements.txt
+
+## Reproduce the main result
+From the repository root, after setup and data:
+
+    python utils/evaluate.py --final
+
+The headline method is `gxgy_shape`. Its line in the test table should read:
+
+    gxgy_shape                     94.2%       0.838
+
+That is 244 of 259 test photos detected (IoU >= 0.5), mean IoU 0.838. It takes
+about a minute.
 
 ## Run
 Run everything from the repository root.
@@ -42,6 +64,7 @@ Run everything from the repository root.
 | `python utils/make_split.py out.json` | regenerate the split to compare |
 | `python utils/check_duplicates.py` | same products across tune and test |
 | `python utils/followup.py [--final, --figure]` | follow-up: rotate and retry, coherence score |
+| `python utils/miss_stage_check.py` | stage-by-stage numbers for each headline test miss |
 
 ## Results
 See `results/summary.md`. Tuning details are in `results/tuning_notes.md` and
